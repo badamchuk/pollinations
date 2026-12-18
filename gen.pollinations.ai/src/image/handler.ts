@@ -15,6 +15,7 @@ import {
     withModelFallback,
 } from "../fallback.ts";
 import { fetchUserImage, UserImageError } from "../userImage.ts";
+import { firstIssueMessage } from "../util.ts";
 import { requireModelAttemptAccess } from "../utils/generation-access.ts";
 import {
     getRegisteredServers,
@@ -157,7 +158,7 @@ export function parseImageParams(
             : null;
     if (communityReferences && !communityReferences.success) {
         throw new UpstreamError(400, {
-            message: `Invalid parameters: ${communityReferences.error.issues[0]?.message || "validation failed"}`,
+            message: `Invalid parameters: ${firstIssueMessage(communityReferences.error.issues)}`,
             cause: communityReferences.error.issues,
         });
     }
@@ -173,7 +174,7 @@ export function parseImageParams(
     const parseResult = ImageParamsSchema.safeParse(mergedParams);
     if (!parseResult.success) {
         throw new UpstreamError(400, {
-            message: `Invalid parameters: ${parseResult.error.issues[0]?.message || "validation failed"}`,
+            message: `Invalid parameters: ${firstIssueMessage(parseResult.error.issues)}`,
             cause: parseResult.error.issues,
         });
     }
